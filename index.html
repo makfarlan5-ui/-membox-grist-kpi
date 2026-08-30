@@ -109,7 +109,34 @@
 
   <script>
     grist.ready({
-      requiredAccess: 'read table'
+      requiredAccess: 'read table',
+      columns: [
+        {
+          name: 'latestMonth',
+          title: 'Последний месяц',
+          type: 'Bool'
+        },
+        {
+          name: 'revenue',
+          title: 'Выручка',
+          type: 'Numeric'
+        },
+        {
+          name: 'eventProfit',
+          title: 'Прибыль мероприятий',
+          type: 'Numeric'
+        },
+        {
+          name: 'netProfit',
+          title: 'Чистая прибыль',
+          type: 'Numeric'
+        },
+        {
+          name: 'monthLabel',
+          title: 'Месяц',
+          type: 'Text'
+        }
+      ]
     });
 
     function money(value) {
@@ -120,12 +147,14 @@
 
     grist.onRecords(function(records) {
 
-      if (!records || records.length === 0) {
+      const mappedRecords = grist.mapColumnNames(records);
+
+      if (!mappedRecords || mappedRecords.length === 0) {
         return;
       }
 
-      const row = records.find(record =>
-        record["Последний месяц"] === true
+      const row = mappedRecords.find(record =>
+        record.latestMonth === true
       );
 
       if (!row) {
@@ -135,17 +164,17 @@
       }
 
       document.getElementById("revenue").textContent =
-        money(row["Общее поступление"]);
+        money(row.revenue);
 
       document.getElementById("eventProfit").textContent =
-        money(row["Прибыль мероприятий за месяц"]);
+        money(row.eventProfit);
 
       document.getElementById("netProfit").textContent =
-        money(row["Чистая операционная прибыль"]);
+        money(row.netProfit);
 
-      if (row["Месяц отображение"]) {
+      if (row.monthLabel) {
         document.getElementById("month").textContent =
-          "Финансы · " + row["Месяц отображение"];
+          "Финансы · " + row.monthLabel;
       }
     });
   </script>
